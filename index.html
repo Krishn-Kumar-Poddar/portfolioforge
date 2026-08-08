@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PortfolioForge — Dynamic Portfolio Maker</title>
+<style>
+:root{--accent:#7c3aed;--bg:#0b0b10;--panel:#12121a;--card:#181824;--text:#f5f5f7;--muted:#a1a1aa;--border:#2a2a38}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:380px 1fr;min-height:100vh}
+.editor{border-right:1px solid var(--border);background:#0e0e15;overflow:auto;padding:22px}
+.brand{font-weight:800;font-size:20px;margin-bottom:18px}.brand span{color:#a78bfa}
+.tabs{display:flex;gap:6px;margin-bottom:18px}.tab{flex:1;border:1px solid var(--border);background:var(--panel);color:var(--muted);padding:9px;border-radius:9px}.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.section{display:none}.section.active{display:block}.group{margin-bottom:14px}.label{font-size:12px;color:var(--muted);margin-bottom:6px;display:block}
+input,textarea,select{width:100%;background:#15151f;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px;outline:none}textarea{min-height:82px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;gap:8px;margin-top:12px}.primary,.secondary{border:0;border-radius:9px;padding:10px 12px}.primary{background:var(--accent);color:white}.secondary{background:#222230;color:#ddd;border:1px solid var(--border)}
+.item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;margin-bottom:9px}.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.remove{background:none;border:0;color:#f87171}
+.preview-wrap{padding:28px;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(circle at 50% 0,#1a1530 0,#0b0b10 40%);overflow:auto}
+.preview{width:min(900px,100%);min-height:900px;background:white;color:#18181b;border-radius:16px;overflow:hidden;box-shadow:0 20px 70px #0008}
+.hero{padding:60px 58px;background:linear-gradient(135deg,#18181b,#27272a);color:white}.hero h1{font-size:48px;line-height:1.05;margin:0 0 10px}.hero h2{font-size:20px;color:#d4d4d8;margin:0 0 18px}.hero p{max-width:680px;color:#d4d4d8;line-height:1.7}.links{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid #ffffff30;padding:7px 11px;border-radius:999px;font-size:13px;color:white;text-decoration:none}
+.content{padding:42px 58px}.content section{margin-bottom:42px}.content h3{text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:var(--accent);margin:0 0 12px}.content h4{margin:0 0 5px;font-size:19px}.content p{line-height:1.7;color:#52525b}.project,.exp{padding:17px 0;border-bottom:1px solid #e4e4e7}.project:last-child,.exp:last-child{border-bottom:0}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.tag{font-size:12px;background:#f4f4f5;padding:5px 8px;border-radius:6px;color:#3f3f46}
+.skills{display:flex;flex-wrap:wrap;gap:9px}.skill{padding:9px 12px;background:#f4f4f5;border-radius:9px}
+.empty{color:#71717a;font-style:italic}.footer{text-align:center;color:#71717a;font-size:12px;padding:20px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.editor{border-right:0;border-bottom:1px solid var(--border);max-height:none}.preview-wrap{padding:12px}.hero,.content{padding:32px 24px}.hero h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="editor">
+  <div class="brand">Portfolio<span>Forge</span></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="profile">Profile</button>
+    <button class="tab" data-tab="work">Work</button>
+    <button class="tab" data-tab="style">Style</button>
+  </div>
+
+  <div id="profile" class="section active">
+    <div class="group"><label class="label">Name</label><input id="name" value="Krishn Kumar"></div>
+    <div class="group"><label class="label">Headline</label><input id="headline" value="Computer Science Student & Builder"></div>
+    <div class="group"><label class="label">About</label><textarea id="about">I build useful digital products, experiment with AI, and enjoy turning ideas into polished experiences.</textarea></div>
+    <div class="row">
+      <div class="group"><label class="label">Email</label><input id="email" value="krishnkrpoddar@gmail.com"></div>
+      <div class="group"><label class="label">Location</label><input id="location" value="India"></div>
+    </div>
+    <div class="group"><label class="label">GitHub</label><input id="github" value="https://github.com/Krishn-Kumar-Poddar"></div>
+    <div class="group"><label class="label">LinkedIn</label><input id="linkedin" value="https://www.linkedin.com/in/krishn-kumar-poddar/"></div>
+  </div>
+
+  <div id="work" class="section">
+    <div class="item">
+      <div class="item-head"><strong>Project 1</strong><button class="remove" onclick="removeProject(0)">Remove</button></div>
+      <input class="p-title" value="AI Study Copilot" placeholder="Project title">
+      <textarea class="p-desc" placeholder="Description">An AI-powered study companion that turns notes into summaries, quizzes and revision plans.</textarea>
+      <input class="p-tech" value="AI, JavaScript, Python" placeholder="Tech — comma separated">
+    </div>
+    <div class="item">
+      <div class="item-head"><strong>Project 2</strong><button class="remove" onclick="removeProject(1)">Remove</button></div>
+      <input class="p-title" value="PortfolioForge" placeholder="Project title">
+      <textarea class="p-desc" placeholder="Description">A browser-based portfolio builder with live editing and instant preview.</textarea>
+      <input class="p-tech" value="HTML, CSS, JavaScript" placeholder="Tech — comma separated">
+    </div>
+    <button class="secondary" onclick="addProject()">+ Add project</button>
+
+    <div style="height:18px"></div>
+    <div class="item">
+      <div class="item-head"><strong>Skills</strong></div>
+      <input id="skills" value="JavaScript, Python, React, AI, UI/UX, Git">
+    </div>
+  </div>
+
+  <div id="style" class="section">
+    <div class="group"><label class="label">Accent color</label><input type="color" id="accent" value="#7c3aed" style="height:44px;padding:4px"></div>
+    <div class="group"><label class="label">Hero style</label><select id="heroStyle"><option value="dark">Dark</option><option value="light">Light</option><option value="gradient">Gradient</option></select></div>
+    <div class="group"><label class="label">Preview width</label><select id="width"><option value="900">Desktop</option><option value="700">Compact</option></select></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="downloadHTML()">Export HTML</button>
+    <button class="secondary" onclick="resetAll()">Reset</button>
+  </div>
+</aside>
+
+<main class="preview-wrap">
+  <div class="preview" id="preview"></div>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fields=['name','headline','about','email','location','github','linkedin','skills','accent','heroStyle','width'];
+
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active'); $(btn.dataset.tab).classList.add('active');
+  };
+});
+
+function esc(s=''){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function projects(){
+  return [...document.querySelectorAll('.item')].filter(x=>x.querySelector('.p-title')).map(x=>({
+    title:x.querySelector('.p-title').value, desc:x.querySelector('.p-desc').value,
+    tech:x.querySelector('.p-tech').value.split(',').map(s=>s.trim()).filter(Boolean)
+  }));
+}
+function render(){
+  document.documentElement.style.setProperty('--accent',$('accent').value);
+  $('preview').style.maxWidth=$('width').value+'px';
+  const p=projects(), skills=$('skills').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const links=[['GitHub',$('github').value],['LinkedIn',$('linkedin').value],['Email','mailto:'+$('email').value]].filter(x=>x[1]);
+  const heroClass=$('heroStyle').value;
+  const heroBg=heroClass==='light'?'background:#f4f4f5;color:#18181b':heroClass==='gradient'?'background:linear-gradient(135deg,#111827,#312e81)':'';
+  $('preview').innerHTML=`
+    <div class="hero" style="${heroBg}">
+      <div style="font-size:13px;letter-spacing:.15em;text-transform:uppercase;opacity:.65;margin-bottom:18px">${esc($('location').value)}</div>
+      <h1>${esc($('name').value)}</h1><h2>${esc($('headline').value)}</h2>
+      <p>${esc($('about').value)}</p>
+      <div class="links">${links.map(x=>`<a class="pill" href="${esc(x[1])}" target="_blank">${esc(x[0])}</a>`).join('')}</div>
+    </div>
+    <div class="content">
+      <section><h3>About</h3><p>${esc($('about').value)}</p></section>
+      <section><h3>Selected Work</h3>${p.length?p.map(x=>`<div class="project"><h4>${esc(x.title)}</h4><p>${esc(x.desc)}</p><div class="tags">${x.tech.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join(''):'<div class="empty">Add projects from the Work tab.</div>'}</section>
+      <section><h3>Skills</h3><div class="skills">${skills.map(s=>`<span class="skill">${esc(s)}</span>`).join('')}</div></section>
+      <section><h3>Contact</h3><p>Interested in working together? Reach me at <strong>${esc($('email').value)}</strong>.</p></section>
+    </div>
+    <div class="footer">Built with PortfolioForge · ${new Date().getFullYear()}</div>`;
+}
+function addProject(){
+  const work=$('work'), btn=work.querySelector('.secondary');
+  const n=work.querySelectorAll('.item').length+1;
+  const div=document.createElement('div'); div.className='item';
+  div.innerHTML=`<div class="item-head"><strong>Project ${n}</strong><button class="remove" onclick="this.closest('.item').remove();render()">Remove</button></div>
+  <input class="p-title" placeholder="Project title"><textarea class="p-desc" placeholder="Description"></textarea><input class="p-tech" placeholder="Tech — comma separated">`;
+  work.insertBefore(div,btn); wire(); render();
+}
+function removeProject(i){const items=document.querySelectorAll('.item'); const projects=items.filter?items.filter(x=>x.querySelector('.p-title')):[]; if(items[i]){}}
+function wire(){document.querySelectorAll('input,textarea,select').forEach(x=>x.oninput=render)}
+function resetAll(){if(confirm('Reset the portfolio to its demo content?')) location.reload()}
+function downloadHTML(){
+  const html='<!DOCTYPE html><html>'+document.documentElement.outerHTML+'</html>';
+  const blob=new Blob([html],{type:'text/html'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='my-portfolio.html';a.click();URL.revokeObjectURL(a.href);
+}
+wire();render();
+</script>
+</body>
+</html>
